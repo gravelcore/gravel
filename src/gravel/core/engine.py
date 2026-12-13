@@ -7,9 +7,9 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from gravel.core._base import Module
-from gravel.core._context import ExecutionContext
-from gravel.core._registry import Registry
+from gravel.core.base import Module
+from gravel.core.context import ExecutionContext
+from gravel.core.registry import Registry
 
 
 logger = logging.getLogger(__name__)
