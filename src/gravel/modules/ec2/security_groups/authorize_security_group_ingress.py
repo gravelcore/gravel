@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="ec2.authorize_security_group_ingress",
     description="Add an inbound rule to a security group",
-    permissions=["ec2:AuthorizeSecurityGroupIngress"],
     tags=["ec2", "security-groups"],
 )
 class AuthorizeSecurityGroupIngress(Module):

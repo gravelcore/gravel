@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="s3.delete_bucket",
     description="Delete an S3 bucket",
-    permissions=["s3:DeleteBucket"],
     tags=["s3", "buckets"],
 )
 class DeleteBucket(Module):

@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="s3.get_bucket_cors",
     description="Get the CORS configuration of an S3 bucket",
-    permissions=["s3:GetBucketCors"],
     tags=["s3", "cors"],
 )
 class GetBucketCors(Module):

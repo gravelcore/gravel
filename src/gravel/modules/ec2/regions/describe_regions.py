@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="ec2.describe_regions",
     description="Describe available AWS regions",
-    permissions=["ec2:DescribeRegions"],
     tags=["ec2", "regions"],
 )
 class DescribeRegions(Module):

@@ -11,7 +11,6 @@ class ModuleMeta:
     """Metadata attached to every registered module."""
     name: str
     description: str
-    permissions: tuple[str, ...] = ()
     tags: tuple[str, ...] = ()
     params: tuple[dict[str, Any], ...] = ()
 
@@ -27,7 +26,6 @@ _registry: dict[str, tuple[type, "ModuleMeta"]] = {}
 def module(
     name: str,
     description: str = "",
-    permissions: list[str] | None = None,
     tags: list[str] | None = None,
 ) -> Any:
     """Decorator that registers a module class with Gravel.
@@ -37,7 +35,6 @@ def module(
         @module(
             name="ec2.list_instances",
             description="List EC2 instances",
-            permissions=["ec2:DescribeInstances"],
             tags=["ec2", "compute"],
         )
         class ListInstances(Module):
@@ -49,7 +46,6 @@ def module(
         meta = ModuleMeta(
             name=name,
             description=description,
-            permissions=tuple(permissions or []),
             tags=tuple(tags or []),
             params=params,
         )

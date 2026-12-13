@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="dynamodb.scan",
     description="Scan a DynamoDB table (read all items)",
-    permissions=["dynamodb:Scan"],
     tags=["dynamodb", "querying"],
 )
 class Scan(Module):

@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="s3.delete_multi_region_access_point",
     description="Delete a Multi-Region Access Point",
-    permissions=["s3:DeleteMultiRegionAccessPoint"],
     tags=["s3", "multi-region-access-points"],
 )
 class DeleteMultiRegionAccessPoint(Module):

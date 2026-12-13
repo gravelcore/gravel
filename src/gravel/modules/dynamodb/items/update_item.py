@@ -9,7 +9,6 @@ from gravel.core._decorator import module
 @module(
     name="dynamodb.update_item",
     description="Update attributes of an existing DynamoDB item",
-    permissions=["dynamodb:UpdateItem"],
     tags=["dynamodb", "items"],
 )
 class UpdateItem(Module):

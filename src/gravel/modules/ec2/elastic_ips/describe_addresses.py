@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="ec2.describe_addresses",
     description="Describe Elastic IP addresses",
-    permissions=["ec2:DescribeAddresses"],
     tags=["ec2", "elastic-ips"],
 )
 class DescribeAddresses(Module):

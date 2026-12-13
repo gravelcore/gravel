@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="dynamodb.describe_table",
     description="Get detailed information about a DynamoDB table",
-    permissions=["dynamodb:DescribeTable"],
     tags=["dynamodb", "tables"],
 )
 class DescribeTable(Module):

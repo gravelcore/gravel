@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="ec2.describe_availability_zones",
     description="Describe Availability Zones in the current region",
-    permissions=["ec2:DescribeAvailabilityZones"],
     tags=["ec2", "regions"],
 )
 class DescribeAvailabilityZones(Module):

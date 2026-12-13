@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="ec2.stop_instances",
     description="Stop one or more EC2 instances",
-    permissions=["ec2:StopInstances"],
     tags=["ec2", "instances"],
 )
 class StopInstances(Module):

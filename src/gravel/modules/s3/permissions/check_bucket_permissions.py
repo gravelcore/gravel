@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="s3.check_bucket_permissions",
     description="Check the effective permissions on an S3 bucket (policy + ACL)",
-    permissions=["s3:GetBucketPolicy", "s3:GetBucketAcl"],
     tags=["s3", "permissions"],
 )
 class CheckBucketPermissions(Module):

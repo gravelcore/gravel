@@ -46,7 +46,7 @@ gravel list
 gravel info ec2.describe_instances
 ```
 
-Shows description, required IAM permissions, and all parameters with types and defaults.
+Shows description and all parameters with types and defaults.
 
 ### Run a read-only operation
 
@@ -87,7 +87,7 @@ else:
 
 | Feature | Description |
 |---|---|
-| **Discoverable** | `gravel list` shows every available operation. `gravel info` shows parameters, types, defaults, and required IAM permissions. |
+| **Discoverable** | `gravel list` shows every available operation. `gravel info` shows parameters, types, and defaults. |
 | **Validated** | Parameters are type-checked via Pydantic at the module boundary. Wrong types produce clean, structured errors. |
 | **Structured results** | Every execution returns an `ExecutionResult` with `status`, `data`, `error`, `duration_ms`, and `execution_id`. Never an unhandled exception. |
 | **Clean errors** | No tracebacks leak to the user. The engine catches everything and returns a structured error message. |
@@ -156,7 +156,6 @@ from gravel.core._decorator import module
 @module(
     name="ec2.has_tag",
     description="Check if an EC2 instance has a specific tag",
-    permissions=["ec2:DescribeInstances"],
     tags=["ec2", "checks"],
 )
 class HasTag(Module):
@@ -219,7 +218,7 @@ print(result.data["has_match"])  # True or False
 ### Features
 
 - **Auto-discovery** — `gravel list` finds it immediately
-- **Self-documenting** — `gravel info` shows parameters, types, defaults, permissions
+- **Self-documenting** — `gravel info` shows parameters, types, and defaults
 - **Type validation** — Pydantic validates inputs automatically
 - **Structured errors** — Never raises; always returns `ExecutionResult`
 - **Dry-run support** — `ctx.dry_run` is always available
@@ -289,7 +288,7 @@ Gravel delegates entirely to boto3's credential chain:
 ### Adding a new module
 
 1. Create a `.py` file under the appropriate category in `gravel/modules/`
-2. Use the `@module` decorator with a name, description, permissions, and tags
+2. Use the `@module` decorator with a name, description, and tags
 3. Inherit from `Module`, declare typed parameters, implement `execute()`
 4. Submit a pull request
 

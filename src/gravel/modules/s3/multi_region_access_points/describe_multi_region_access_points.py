@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="s3.describe_multi_region_access_points",
     description="Describe Multi-Region Access Points for a bucket",
-    permissions=["s3:DescribeMultiRegionAccessPoints"],
     tags=["s3", "multi-region-access-points"],
 )
 class DescribeMultiRegionAccessPoints(Module):

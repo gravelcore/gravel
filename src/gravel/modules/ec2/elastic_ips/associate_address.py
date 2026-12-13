@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="ec2.associate_address",
     description="Associate an Elastic IP with an instance or network interface",
-    permissions=["ec2:AssociateAddress"],
     tags=["ec2", "elastic-ips"],
 )
 class AssociateAddress(Module):

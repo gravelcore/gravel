@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="ec2.start_instances",
     description="Start one or more EC2 instances",
-    permissions=["ec2:StartInstances"],
     tags=["ec2", "instances"],
 )
 class StartInstances(Module):

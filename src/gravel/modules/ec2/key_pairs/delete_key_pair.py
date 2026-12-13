@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="ec2.delete_key_pair",
     description="Delete an EC2 key pair",
-    permissions=["ec2:DeleteKeyPair"],
     tags=["ec2", "key-pairs"],
 )
 class DeleteKeyPair(Module):

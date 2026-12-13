@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="dynamodb.delete_table",
     description="Delete a DynamoDB table",
-    permissions=["dynamodb:DeleteTable"],
     tags=["dynamodb", "tables"],
 )
 class DeleteTable(Module):

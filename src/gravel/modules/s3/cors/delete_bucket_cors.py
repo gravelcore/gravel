@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="s3.delete_bucket_cors",
     description="Delete the CORS configuration from an S3 bucket",
-    permissions=["s3:DeleteBucketCors"],
     tags=["s3", "cors"],
 )
 class DeleteBucketCors(Module):

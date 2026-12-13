@@ -9,7 +9,6 @@ from gravel.core._decorator import module
 @module(
     name="dynamodb.query",
     description="Query a DynamoDB table using a key condition",
-    permissions=["dynamodb:Query"],
     tags=["dynamodb", "querying"],
 )
 class Query(Module):

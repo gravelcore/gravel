@@ -9,7 +9,6 @@ from gravel.core._decorator import module
 @module(
     name="s3.get_bucket_policy",
     description="Get the policy document of an S3 bucket",
-    permissions=["s3:GetBucketPolicy"],
     tags=["s3", "policies"],
 )
 class GetBucketPolicy(Module):

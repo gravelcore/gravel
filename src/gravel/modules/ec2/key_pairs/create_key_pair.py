@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="ec2.create_key_pair",
     description="Create a new EC2 key pair",
-    permissions=["ec2:CreateKeyPair"],
     tags=["ec2", "key-pairs"],
 )
 class CreateKeyPair(Module):

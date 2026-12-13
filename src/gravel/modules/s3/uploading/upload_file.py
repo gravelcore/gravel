@@ -9,7 +9,6 @@ from gravel.core._decorator import module
 @module(
     name="s3.upload_file",
     description="Upload a file to an S3 bucket",
-    permissions=["s3:UploadObject"],
     tags=["s3", "uploading"],
 )
 class UploadFile(Module):

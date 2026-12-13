@@ -35,7 +35,6 @@ gravel info ec2.describe_instances
 
 This shows:
 - Description of what it does
-- Required IAM permissions
 - All parameters with their types and defaults
 
 ### 3. Run a read-only module

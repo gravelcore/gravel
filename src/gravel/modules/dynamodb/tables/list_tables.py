@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="dynamodb.list_tables",
     description="List all DynamoDB tables",
-    permissions=["dynamodb:ListTables"],
     tags=["dynamodb", "tables"],
 )
 class ListTables(Module):

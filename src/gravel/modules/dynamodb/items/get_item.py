@@ -9,7 +9,6 @@ from gravel.core._decorator import module
 @module(
     name="dynamodb.get_item",
     description="Get an item from a DynamoDB table by its primary key",
-    permissions=["dynamodb:GetItem"],
     tags=["dynamodb", "items"],
 )
 class GetItem(Module):
