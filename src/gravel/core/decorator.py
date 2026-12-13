@@ -3,7 +3,7 @@ from __future__ import annotations
 import dataclasses
 from typing import Any
 
-from gravel.core._base import _get_module_params
+from gravel.core.base import _get_module_params
 
 
 @dataclasses.dataclass(frozen=True)

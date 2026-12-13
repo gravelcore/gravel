@@ -176,8 +176,7 @@ Creating a custom AWS operation is three steps:
 ```python
 # gravel/modules/ec2/checks/has_tag.py
 
-from gravel.core._base import Module
-from gravel.core._decorator import module
+from gravel.core import Module, module
 
 
 @module(

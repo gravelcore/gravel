@@ -3,7 +3,7 @@ from __future__ import annotations
 import importlib
 import pkgutil
 
-from gravel.core._decorator import ModuleMeta, _registry
+from gravel.core.decorator import ModuleMeta, _registry
 
 
 class Registry:

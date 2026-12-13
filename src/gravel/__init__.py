@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from gravel.core._engine import ExecutionEngine, ExecutionResult
-from gravel.core._registry import Registry
+from gravel.core.engine import ExecutionEngine, ExecutionResult
+from gravel.core.registry import Registry
 
 
 __all__ = [

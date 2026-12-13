@@ -16,7 +16,7 @@ dependencies = [
 ]
 
 [project.scripts]
-gravel = "gravel.cli._app:app"
+gravel = "gravel.cli.app:app"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/gravel"]

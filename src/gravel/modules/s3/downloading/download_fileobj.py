@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import base64
 
-from gravel.core._base import Module
-from gravel.core._decorator import module
+from gravel.core.base import Module
+from gravel.core.decorator import module
 
 
 @module(

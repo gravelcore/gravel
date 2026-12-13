@@ -4,7 +4,7 @@ import logging
 import uuid
 from typing import Any
 
-from gravel.aws._session import AWSSession
+from gravel.aws.session import AWSSession
 
 class ExecutionContext:
     """Context passed to every module's ``execute()`` method.
