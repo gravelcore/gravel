@@ -9,7 +9,6 @@ from gravel.core._decorator import module
 @module(
     name="s3.download_fileobj",
     description="Download an S3 object as base64-encoded data",
-    permissions=["s3:DownloadObject"],
     tags=["s3", "downloading"],
 )
 class DownloadFileobj(Module):

@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="ec2.reboot_instances",
     description="Reboot one or more EC2 instances",
-    permissions=["ec2:RebootInstances"],
     tags=["ec2", "instances"],
 )
 class RebootInstances(Module):

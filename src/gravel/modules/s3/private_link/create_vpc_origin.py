@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="s3.create_vpc_origin",
     description="Create a VPC origin for AWS PrivateLink for an S3 bucket",
-    permissions=["s3:CreateVPCOrigin"],
     tags=["s3", "private-link"],
 )
 class CreateVpcOrigin(Module):

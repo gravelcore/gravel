@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="ec2.delete_security_group",
     description="Delete a security group",
-    permissions=["ec2:DeleteSecurityGroup"],
     tags=["ec2", "security-groups"],
 )
 class DeleteSecurityGroup(Module):

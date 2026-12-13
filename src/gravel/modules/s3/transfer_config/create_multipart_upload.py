@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="s3.create_multipart_upload",
     description="Initiate a multipart upload for an S3 object",
-    permissions=["s3:UploadObject"],
     tags=["s3", "transfer-config"],
 )
 class CreateMultipartUpload(Module):

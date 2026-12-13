@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="ec2.describe_instances_in_detail",
     description="Get detailed information about a specific EC2 instance",
-    permissions=["ec2:DescribeInstances"],
     tags=["ec2", "instances"],
 )
 class DescribeInstancesInDetail(Module):

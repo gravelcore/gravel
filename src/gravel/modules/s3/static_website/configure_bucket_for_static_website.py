@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="s3.configure_bucket_for_static_website",
     description="Configure an S3 bucket for static web hosting",
-    permissions=["s3:PutBucketWebsite", "s3:PutBucketPolicy"],
     tags=["s3", "static-website"],
 )
 class ConfigureBucketForStaticWebsite(Module):

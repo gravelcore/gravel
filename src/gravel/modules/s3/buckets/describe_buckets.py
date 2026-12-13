@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="s3.describe_buckets",
     description="Get detailed information about one or more S3 buckets",
-    permissions=["s3:ListAllMyBuckets"],
     tags=["s3", "buckets"],
 )
 class DescribeBuckets(Module):

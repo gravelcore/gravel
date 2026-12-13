@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="ec2.disassociate_address",
     description="Disassociate an Elastic IP from an instance or network interface",
-    permissions=["ec2:DisassociateAddress"],
     tags=["ec2", "elastic-ips"],
 )
 class DisassociateAddress(Module):

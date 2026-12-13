@@ -50,7 +50,6 @@ def list_modules(
             {
                 "name": name,
                 "description": meta.description,
-                "permissions": list(meta.permissions),
                 "tags": list(meta.tags),
                 "params": list(meta.params),
             }
@@ -62,11 +61,9 @@ def list_modules(
     table = Table(title="Available Modules")
     table.add_column("Name", style="cyan", no_wrap=True)
     table.add_column("Description", style="white")
-    table.add_column("Permissions", style="dim")
 
     for name, meta in sorted(modules.items()):
-        perms = ", ".join(meta.permissions) if meta.permissions else "—"
-        table.add_row(name, meta.description, perms)
+        table.add_row(name, meta.description)
 
     console.print(table)
 
@@ -93,7 +90,6 @@ def info(
         _print_json({
             "name": meta.name,
             "description": meta.description,
-            "permissions": list(meta.permissions),
             "tags": list(meta.tags),
             "params": list(meta.params),
         })
@@ -112,7 +108,6 @@ def info(
     console.print(Panel(
         f"[bold]Name:[/bold] {meta.name}\n"
         f"[bold]Description:[/bold] {meta.description}\n"
-        f"[bold]Permissions:[/bold] {', '.join(meta.permissions) if meta.permissions else '—'}\n"
         f"[bold]Tags:[/bold] {', '.join(meta.tags) if meta.tags else '—'}\n"
         f"[bold]Parameters:[/bold]\n{params_text}",
         title=f"Module: {meta.name}",

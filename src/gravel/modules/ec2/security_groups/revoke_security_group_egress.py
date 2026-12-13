@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="ec2.revoke_security_group_egress",
     description="Remove an outbound rule from a security group",
-    permissions=["ec2:RevokeSecurityGroupEgress"],
     tags=["ec2", "security-groups"],
 )
 class RevokeSecurityGroupEgress(Module):

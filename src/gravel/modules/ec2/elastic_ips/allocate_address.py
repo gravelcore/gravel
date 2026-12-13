@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="ec2.allocate_address",
     description="Allocate an Elastic IP address",
-    permissions=["ec2:AllocateAddress"],
     tags=["ec2", "elastic-ips"],
 )
 class AllocateAddress(Module):

@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="ec2.describe_key_pairs",
     description="Describe available EC2 key pairs",
-    permissions=["ec2:DescribeKeyPairs"],
     tags=["ec2", "key-pairs"],
 )
 class DescribeKeyPairs(Module):

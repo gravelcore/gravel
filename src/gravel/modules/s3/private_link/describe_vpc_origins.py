@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="s3.describe_vpc_origins",
     description="Describe VPC origins for AWS PrivateLink for S3",
-    permissions=["s3:DescribeVPCOrigins"],
     tags=["s3", "private-link"],
 )
 class DescribeVpcOrigins(Module):

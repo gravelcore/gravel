@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="ec2.create_security_group",
     description="Create a new security group",
-    permissions=["ec2:CreateSecurityGroup"],
     tags=["ec2", "security-groups"],
 )
 class CreateSecurityGroup(Module):

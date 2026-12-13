@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="s3.get_bucket_acl",
     description="Get the ACL of an S3 bucket",
-    permissions=["s3:GetBucketAcl"],
     tags=["s3", "permissions"],
 )
 class GetBucketAcl(Module):

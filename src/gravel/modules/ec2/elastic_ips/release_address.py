@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="ec2.release_address",
     description="Release an Elastic IP address",
-    permissions=["ec2:ReleaseAddress"],
     tags=["ec2", "elastic-ips"],
 )
 class ReleaseAddress(Module):

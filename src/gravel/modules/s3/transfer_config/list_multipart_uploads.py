@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="s3.list_multipart_uploads",
     description="List in-progress multipart uploads",
-    permissions=["s3:ListBucketMultipartUploads"],
     tags=["s3", "transfer-config"],
 )
 class ListMultipartUploads(Module):

@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="s3.create_bucket",
     description="Create a new S3 bucket",
-    permissions=["s3:CreateBucket"],
     tags=["s3", "buckets"],
 )
 class CreateBucket(Module):

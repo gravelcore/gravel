@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="s3.list_objects",
     description="List objects in an S3 bucket with optional prefix filter",
-    permissions=["s3:ListBucket"],
     tags=["s3", "downloading"],
 )
 class ListObjects(Module):

@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="s3.put_bucket_acl",
     description="Set the ACL on an S3 bucket",
-    permissions=["s3:PutBucketAcl"],
     tags=["s3", "permissions"],
 )
 class PutBucketAcl(Module):

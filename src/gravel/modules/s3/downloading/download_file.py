@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="s3.download_file",
     description="Download a file from S3 to a local path",
-    permissions=["s3:DownloadObject"],
     tags=["s3", "downloading"],
 )
 class DownloadFile(Module):

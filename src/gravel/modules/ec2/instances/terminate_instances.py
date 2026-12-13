@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="ec2.terminate_instances",
     description="Terminate one or more EC2 instances",
-    permissions=["ec2:TerminateInstances"],
     tags=["ec2", "instances"],
 )
 class TerminateInstances(Module):

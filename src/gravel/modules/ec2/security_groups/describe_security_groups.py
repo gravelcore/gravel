@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="ec2.describe_security_groups",
     description="Describe EC2 security groups",
-    permissions=["ec2:DescribeSecurityGroups"],
     tags=["ec2", "security-groups"],
 )
 class DescribeSecurityGroups(Module):

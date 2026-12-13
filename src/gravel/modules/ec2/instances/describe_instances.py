@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="ec2.describe_instances",
     description="Describe EC2 instances with optional filters",
-    permissions=["ec2:DescribeInstances"],
     tags=["ec2", "instances"],
 )
 class DescribeInstances(Module):

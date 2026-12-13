@@ -9,7 +9,6 @@ from gravel.core._decorator import module
 @module(
     name="dynamodb.put_item",
     description="Insert or replace an item in a DynamoDB table",
-    permissions=["dynamodb:PutItem"],
     tags=["dynamodb", "items"],
 )
 class PutItem(Module):

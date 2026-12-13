@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="s3.create_multi_region_access_point",
     description="Create a Multi-Region Access Point (MRAP) for an S3 bucket",
-    permissions=["s3:CreateMultiRegionAccessPoint"],
     tags=["s3", "multi-region-access-points"],
 )
 class CreateMultiRegionAccessPoint(Module):

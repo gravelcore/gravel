@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="ec2.import_key_pair",
     description="Import an existing public key into EC2",
-    permissions=["ec2:ImportKeyPair"],
     tags=["ec2", "key-pairs"],
 )
 class ImportKeyPair(Module):

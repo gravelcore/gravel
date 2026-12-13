@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="s3.abort_multipart_upload",
     description="Abort an in-progress multipart upload",
-    permissions=["s3:AbortMultipartUpload"],
     tags=["s3", "transfer-config"],
 )
 class AbortMultipartUpload(Module):

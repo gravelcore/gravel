@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="ec2.describe_instance_types",
     description="List available EC2 instance types",
-    permissions=["ec2:DescribeInstanceTypes"],
     tags=["ec2", "instances"],
 )
 class DescribeInstanceTypes(Module):

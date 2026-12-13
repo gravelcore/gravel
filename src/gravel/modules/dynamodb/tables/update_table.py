@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="dynamodb.update_table",
     description="Update DynamoDB table settings (throughput, etc.)",
-    permissions=["dynamodb:UpdateTable"],
     tags=["dynamodb", "tables"],
 )
 class UpdateTable(Module):

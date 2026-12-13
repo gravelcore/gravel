@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="ec2.describe_instance_status",
     description="Describe the status of EC2 instances (health checks)",
-    permissions=["ec2:DescribeInstanceStatus"],
     tags=["ec2", "instances"],
 )
 class DescribeInstanceStatus(Module):

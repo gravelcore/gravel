@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="s3.generate_presigned_url",
     description="Generate a presigned URL for S3 object access",
-    permissions=["s3:GetObject"],
     tags=["s3", "presigned-urls"],
 )
 class GeneratePresignedUrl(Module):

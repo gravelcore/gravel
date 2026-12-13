@@ -9,7 +9,6 @@ from gravel.core._decorator import module
 @module(
     name="s3.put_bucket_policy",
     description="Set the policy document on an S3 bucket",
-    permissions=["s3:PutBucketPolicy"],
     tags=["s3", "policies"],
 )
 class PutBucketPolicy(Module):

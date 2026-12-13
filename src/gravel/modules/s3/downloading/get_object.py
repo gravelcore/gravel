@@ -9,7 +9,6 @@ from gravel.core._decorator import module
 @module(
     name="s3.get_object",
     description="Get an S3 object's metadata and content",
-    permissions=["s3:GetObject"],
     tags=["s3", "downloading"],
 )
 class GetObject(Module):

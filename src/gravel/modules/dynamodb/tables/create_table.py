@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="dynamodb.create_table",
     description="Create a new DynamoDB table",
-    permissions=["dynamodb:CreateTable"],
     tags=["dynamodb", "tables"],
 )
 class CreateTable(Module):

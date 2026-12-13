@@ -7,7 +7,6 @@ from gravel.core._decorator import module
 @module(
     name="s3.list_buckets",
     description="List all S3 buckets in the account",
-    permissions=["s3:ListAllMyBuckets"],
     tags=["s3", "buckets"],
 )
 class ListBuckets(Module):
