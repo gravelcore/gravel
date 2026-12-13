@@ -125,6 +125,81 @@ r = g.execute('ec2.describe_instances', state='running')
 print(f'Found {r.data[\"total_count\"]} running instances')
 ```
 
+### ExecutionResult output
+
+Every call to `g.execute()` returns an `ExecutionResult`. Errors are returned in the
+result rather than raised, so always check `status` before using `data`.
+
+| Field | Type | Description |
+|---|---|---|
+| `execution_id` | `str` | Unique ID for this execution, e.g. `"grv-6e95d578438c"`. |
+| `module_name` | `str` | The module that was executed, e.g. `"ec2.describe_instances"`. |
+| `status` | `str` | Either `"success"` or `"error"`. |
+| `data` | `dict \| None` | The module's output on success; `None` on error. |
+| `error` | `str \| None` | The error message on failure; `None` on success. |
+| `duration_ms` | `float` | Execution time in milliseconds. |
+| `params` | `dict` | The parameters that were passed to the module. |
+| `dry_run` | `bool` | Whether this execution was a dry run. |
+
+A successful result looks like this:
+
+```python
+{
+    "execution_id": "grv-6e95d578438c",
+    "module_name": "ec2.describe_instances",
+    "status": "success",
+    "data": {
+        "instances": [
+            {
+                "instance_id": "i-0abc123",
+                "state": "running",
+                # ...other instance fields...
+            }
+        ],
+        "total_count": 1,
+    },
+    "error": None,
+    "duration_ms": 142.37,
+    "params": {"state": "running"},
+    "dry_run": False,
+}
+```
+
+A failed result has `data=None` and an error message:
+
+```python
+{
+    "execution_id": "grv-6e95d578438c",
+    "module_name": "ec2.describe_instances",
+    "status": "error",
+    "data": None,
+    "error": "An error occurred (UnauthorizedOperation) when calling the DescribeInstances operation",
+    "duration_ms": 88.10,
+    "params": {"state": "running"},
+    "dry_run": False,
+}
+```
+
+Typical usage:
+
+```python
+result = g.execute("ec2.describe_instances", state="running")
+
+if result.status == "success":
+    for inst in result.data["instances"]:
+        print(f"{inst['instance_id']}  {inst['state']}")
+else:
+    print(f"{result.module_name} failed: {result.error}")
+    print(f"Execution ID: {result.execution_id}")
+```
+
+A few details:
+
+- `data` is `None` whenever `status == "error"`, and `error` is `None` whenever `status == "success"`.
+- `duration_ms` measures the module's `execute()` call, not import or discovery time.
+- `params` echoes the parameters passed to the module.
+- A module-not-found error returns `execution_id=""`.
+
 ---
 
 ## Available Modules
