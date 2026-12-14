@@ -49,6 +49,6 @@ class Registry:
             ):
                 try:
                     importlib.import_module(module_name)
-                except Exception:
+                except Exception:  # noqa: BLE001, S110 - skip broken optional modules
                     # Silently skip modules that fail to import (e.g., missing deps)
                     pass

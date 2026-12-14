@@ -1,14 +1,15 @@
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 from gravel.core.engine import ExecutionEngine, ExecutionResult
+from gravel.core.history import ExecutionHistory, resolve_history_path
 from gravel.core.registry import Registry
 
-
 __all__ = [
-    "Gravel",
     "ExecutionResult",
+    "Gravel",
 ]
 
 
@@ -27,11 +28,15 @@ class Gravel:
         region: str | None = None,
         profile: str | None = None,
         auto_discover: bool = True,
+        log: bool = False,
+        log_db: str | Path | None = None,
     ) -> None:
         self._region = region
         self._profile = profile
+        self._log = log
+        self._history = ExecutionHistory(resolve_history_path(log_db))
         self._registry = Registry()
-        self._engine = ExecutionEngine(registry=self._registry)
+        self._engine = ExecutionEngine(registry=self._registry, history=self._history)
         if auto_discover:
             self._registry.discover("gravel.modules")
 
@@ -50,6 +55,7 @@ class Gravel:
         dry_run: bool = False,
         region: str | None = None,
         profile: str | None = None,
+        log: bool | None = None,
         **params: Any,
     ) -> ExecutionResult:
         """Execute a module by name.
@@ -59,17 +65,21 @@ class Gravel:
             dry_run: If True, skip mutating operations.
             region: AWS region override (overrides instance default).
             profile: AWS profile override (overrides instance default).
+            log: If True, save the result to the execution history. When None,
+                the instance default is used.
             **params: Module parameters as keyword arguments.
 
         Returns:
             An ``ExecutionResult`` — always, even on error.
         """
+        should_log = self._log if log is None else log
         return self._engine.execute(
             module_name,
             params=params,
             region=region or self._region,
             profile=profile or self._profile,
             dry_run=dry_run,
+            log=should_log,
         )
 
     def list_modules(self) -> dict[str, Any]:

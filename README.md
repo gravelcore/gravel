@@ -66,6 +66,23 @@ gravel --region ap-south-1 run ec2.terminate_instances --dry-run --param instanc
 gravel --region ap-south-1 run ec2.describe_instances --json | jq '.data.total_count'
 ```
 
+### Save execution history
+
+Pass `--log` to store the result in a local SQLite database:
+
+```bash
+gravel --region ap-south-1 run ec2.describe_instances --param state=running --log
+```
+
+From Python, pass `log=True`:
+
+```python
+result = g.execute("ec2.describe_instances", state="running", log=True)
+```
+
+Logging is off by default. The database defaults to
+`~/.local/state/gravel/history.db` and can be overridden with `GRAVEL_LOG_DB`.
+
 ### Use from Python
 
 ```python
@@ -91,7 +108,7 @@ else:
 | **Validated** | Parameters are type-checked via Pydantic at the module boundary. Wrong types produce clean, structured errors. |
 | **Structured results** | Every execution returns an `ExecutionResult` with `status`, `data`, `error`, `duration_ms`, and `execution_id`. Never an unhandled exception. |
 | **Clean errors** | No tracebacks leak to the user. The engine catches everything and returns a structured error message. |
-| **Audit trail** | Every execution gets a unique ID (`grv-...`). Module name, parameters, and duration are logged automatically. |
+| **Execution history** | Pass `log=True` or `--log` to save each execution result to a local SQLite database. |
 | **Dry-run support** | Every mutating module supports `--dry-run`. See what would happen before making changes. |
 | **JSON output** | All commands support `--json` for scripting and piping to tools like `jq`. |
 | **CLI + Python API** | Same engine, two interfaces. Use the CLI for quick tasks, the Python API for scripting and automation. |
@@ -265,6 +282,7 @@ Options:
   --dry-run              Simulate without making changes
   --region TEXT          AWS region override
   --profile TEXT         AWS profile override
+  --log                  Save the execution to local SQLite history
   --json                 JSON output
 ```
 

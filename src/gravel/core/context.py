@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import logging
 import uuid
-from typing import Any
 
 from gravel.aws.session import AWSSession
+
 
 class ExecutionContext:
     """Context passed to every module's ``execute()`` method.

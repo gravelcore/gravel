@@ -24,9 +24,7 @@ class GetBucketCors(Module):
         s3 = ctx.aws.client("s3")
         response = s3.get_bucket_cors(Bucket=self.bucket)
 
-        rules = []
-        for rule in response.get("CORSRules", []):
-            rules.append(rule)
+        rules = list(response.get("CORSRules", []))
 
         return {
             "bucket": self.bucket,

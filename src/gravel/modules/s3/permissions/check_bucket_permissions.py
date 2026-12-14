@@ -29,7 +29,7 @@ class CheckBucketPermissions(Module):
         try:
             acl_response = s3.get_bucket_acl(Bucket=self.bucket)
             acl = acl_response.get("Grants", [])
-        except Exception:
+        except Exception:  # noqa: BLE001 - ACL may be inaccessible
             acl = None
 
         # Check for public access

@@ -79,6 +79,15 @@ else:
     print(f"Error: {result.error}")
 ```
 
+To save the result to the local SQLite history:
+
+```python
+result = g.execute("ec2.describe_instances", state="running", log=True)
+```
+
+Logging is off by default. The database defaults to
+`~/.local/state/gravel/history.db` and can be overridden with `GRAVEL_LOG_DB`.
+
 ## CLI Reference
 
 ```bash
@@ -118,6 +127,7 @@ Options:
   --dry-run              Simulate without making changes
   --region TEXT          AWS region override
   --profile TEXT         AWS profile override
+  --log                  Save the execution to local SQLite history
   --json                 JSON output
 ```
 
