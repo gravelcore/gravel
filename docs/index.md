@@ -257,6 +257,20 @@ History writing never changes the outcome of an execution. If SQLite is
 unavailable or the path is unwritable, Gravel logs a warning and still returns
 the normal `ExecutionResult`.
 
+Sensitive fields are removed before a record is written. This includes private
+keys (`key_material`), object contents (`data_base64`), presigned URLs, and
+arbitrary policy/item payloads. Recognizable secret formats in other strings are
+redacted as well. The `ExecutionResult` returned to your code is unchanged; only
+the history row is redacted.
+
+The database file is created with owner-only permissions (`0600`), and any
+directories Gravel creates for the default history path use `0700` where the
+platform supports POSIX permissions.
+
+If you used an older Gravel build that stored unredacted history, Gravel will
+scrub existing records the first time the database is opened by this version.
+Rotate any credentials that may already have been exposed.
+
 ---
 
 ## Available Modules

@@ -87,6 +87,8 @@ result = g.execute("ec2.describe_instances", state="running", log=True)
 
 Logging is off by default. The database defaults to
 `~/.local/state/gravel/history.db` and can be overridden with `GRAVEL_LOG_DB`.
+Sensitive values such as private key material, object contents, and presigned
+URLs are removed before being stored.
 
 ## CLI Reference
 
