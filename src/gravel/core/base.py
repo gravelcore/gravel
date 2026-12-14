@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 from abc import ABC, abstractmethod
 from typing import Any, get_type_hints
 
@@ -24,7 +25,7 @@ def _clean_type(type_hint: type) -> str:
         # Regular types like str, int, list
         name = getattr(type_hint, "__name__", str(type_hint))
         return name
-    except Exception:
+    except Exception:  # noqa: BLE001 - type inspection is best-effort
         return str(type_hint)
 
 
@@ -36,7 +37,7 @@ def _get_module_params(cls: type) -> dict[str, dict[str, Any]]:
     params: dict[str, dict[str, Any]] = {}
     try:
         annotations = get_type_hints(cls)
-    except Exception:
+    except Exception:  # noqa: BLE001 - annotations are optional
         annotations = {}
 
     for name, type_hint in annotations.items():
@@ -76,7 +77,7 @@ class Module(ABC):
         annotations = {}
         try:
             annotations = get_type_hints(type(self))
-        except Exception:
+        except Exception:  # noqa: BLE001, S110 - annotations are optional
             pass
 
         errors: list[str] = []

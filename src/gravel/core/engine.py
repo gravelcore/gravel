@@ -2,15 +2,15 @@ from __future__ import annotations
 
 import logging
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any
 
 from pydantic import ValidationError
 
 from gravel.core.base import Module
 from gravel.core.context import ExecutionContext
+from gravel.core.history import ExecutionHistory
 from gravel.core.registry import Registry
-
 
 logger = logging.getLogger(__name__)
 
@@ -34,8 +34,13 @@ class ExecutionResult:
 class ExecutionEngine:
     """Orchestrates module loading, validation, and execution."""
 
-    def __init__(self, registry: Registry | None = None) -> None:
+    def __init__(
+        self,
+        registry: Registry | None = None,
+        history: ExecutionHistory | None = None,
+    ) -> None:
         self._registry = registry or Registry()
+        self._history = history
 
     def execute(
         self,
@@ -45,8 +50,9 @@ class ExecutionEngine:
         region: str | None = None,
         profile: str | None = None,
         dry_run: bool = False,
+        log: bool = False,
     ) -> ExecutionResult:
-        """Load, validate, and execute a module.
+        """Load, validate, execute, and optionally record a module.
 
         Args:
             module_name: Dotted module name, e.g. ``"ec2.list_instances"``.
@@ -54,10 +60,33 @@ class ExecutionEngine:
             region:  AWS region override.
             profile: AWS profile override.
             dry_run: If True, skip mutating operations.
+            log: If True, save the result to the execution history.
 
         Returns:
             An ``ExecutionResult`` — always, even on error.
         """
+        result = self._execute(
+            module_name,
+            params,
+            region=region,
+            profile=profile,
+            dry_run=dry_run,
+        )
+
+        if log and result.execution_id and self._history is not None:
+            self._history.record(result)
+
+        return result
+
+    def _execute(
+        self,
+        module_name: str,
+        params: dict[str, Any] | None = None,
+        *,
+        region: str | None = None,
+        profile: str | None = None,
+        dry_run: bool = False,
+    ) -> ExecutionResult:
         params = params or {}
 
         # ── 1. Look up the module ──────────────────────────────────

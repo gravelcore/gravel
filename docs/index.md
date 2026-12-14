@@ -56,7 +56,7 @@ While you can wrap boto3 calls in reusable functions, each one tends to have its
 | **Validated** | Parameters are type-checked via Pydantic at the module boundary. Wrong types produce clean errors. |
 | **Structured results** | Every execution returns `ExecutionResult` — status, data, error, duration, execution ID. Never an unhandled exception. |
 | **Clean errors** | No tracebacks leak to the user. Engine catches everything and returns a structured error message. |
-| **Audit trail** | Every execution gets a unique ID (`grv-...`). Logged with params and duration. |
+| **Execution history** | Pass `log=True` or `--log` to save an execution result to a local SQLite database. |
 | **Dry-run** | Every mutating module supports `--dry-run`. See what would happen before doing it. |
 | **JSON output** | All commands support `--json` for scripting and piping (`gravel run ec2.describe_instances --json \| jq`). |
 | **CLI + Python API** | Same engine, two interfaces. Use the CLI for quick tasks, the Python API for scripting. |
@@ -115,6 +115,23 @@ gravel --region ap-south-1 run ec2.terminate_instances --dry-run --param instanc
 ```bash
 gravel --region ap-south-1 run ec2.describe_instances --json | jq '.data.instances[].instance_id'
 ```
+
+### Save execution history
+
+Pass `--log` to store the result in a local SQLite database:
+
+```bash
+gravel --region ap-south-1 run ec2.describe_instances --param state=running --log
+```
+
+The same is available from Python with `log=True`:
+
+```python
+result = g.execute("ec2.describe_instances", state="running", log=True)
+```
+
+Logging is off by default. The database is created only when a result is actually
+recorded.
 
 ### Use from Python
 
@@ -199,6 +216,46 @@ A few details:
 - `duration_ms` measures the module's `execute()` call, not import or discovery time.
 - `params` echoes the parameters passed to the module.
 - A module-not-found error returns `execution_id=""`.
+
+### Execution history
+
+When `log=True` (or `--log`), Gravel writes one row per execution to SQLite.
+Successes, validation failures, runtime errors, and dry runs are all recorded.
+Module-not-found results are not recorded.
+
+Default database location:
+
+```text
+~/.local/state/gravel/history.db
+```
+
+If `XDG_STATE_HOME` is set, the path is:
+
+```text
+$XDG_STATE_HOME/gravel/history.db
+```
+
+Override it with the `GRAVEL_LOG_DB` environment variable, or from Python:
+
+```python
+g = Gravel(region="ap-south-1", log=True, log_db="/path/to/history.db")
+```
+
+The `execution_history` table stores:
+
+- `execution_id`
+- `module_name`
+- `status`
+- `data_json`
+- `error`
+- `duration_ms`
+- `params_json`
+- `dry_run`
+- `created_at`
+
+History writing never changes the outcome of an execution. If SQLite is
+unavailable or the path is unwritable, Gravel logs a warning and still returns
+the normal `ExecutionResult`.
 
 ---
 
@@ -367,6 +424,7 @@ Options:
   --dry-run              Simulate without making changes
   --region TEXT          AWS region override
   --profile TEXT         AWS profile override
+  --log                  Save the execution to local SQLite history
   --json                 JSON output
 ```
 

@@ -3,6 +3,7 @@ from __future__ import annotations
 import boto3
 from botocore.config import Config as BotoConfig
 
+
 class AWSSession:
     """Manages a single boto3 session with cached clients.
 

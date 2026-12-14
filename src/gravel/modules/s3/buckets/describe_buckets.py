@@ -41,10 +41,10 @@ class DescribeBuckets(Module):
                     try:
                         stats = self._get_bucket_stats(s3, name)
                         info.update(stats)
-                    except Exception:
+                    except Exception:  # noqa: BLE001, S110 - stats are optional
                         pass
                 details.append(info)
-            except Exception:
+            except Exception:  # noqa: BLE001 - report inaccessible buckets
                 details.append({"name": name, "error": "Unable to access"})
 
         return {"buckets": details, "total_count": len(details)}

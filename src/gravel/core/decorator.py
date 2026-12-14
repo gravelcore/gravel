@@ -20,7 +20,7 @@ class ModuleMeta:
 
 
 # Global registry: module_name -> (class, metadata)
-_registry: dict[str, tuple[type, "ModuleMeta"]] = {}
+_registry: dict[str, tuple[type, ModuleMeta]] = {}
 
 
 def module(

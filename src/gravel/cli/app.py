@@ -2,15 +2,14 @@ from __future__ import annotations
 
 import json
 import logging
-from typing import Any, Optional
+from typing import Any
 
 import typer
 from rich.console import Console
-from rich.table import Table
 from rich.panel import Panel
+from rich.table import Table
 
-from gravel import Gravel, ExecutionResult
-
+from gravel import ExecutionResult, Gravel
 
 # Silence noisy loggers that bleeds tracebacks to CLI users
 logging.getLogger("gravel").setLevel(logging.ERROR)
@@ -118,13 +117,14 @@ def info(
 def run(
     ctx: typer.Context,
     module_name: str = typer.Argument(..., help="Dotted module name, e.g. ec2.list_instances"),
-    param: Optional[list[str]] = typer.Option(
+    param: list[str] | None = typer.Option(
         None, "--param", "-p",
         help="Parameter as key=value (can be repeated, e.g. -p state=running -p max_results=50)",
     ),
     dry_run: bool = typer.Option(False, "--dry-run", help="Simulate execution without making changes"),
-    region: Optional[str] = typer.Option(None, "--region", help="AWS region override"),
-    profile: Optional[str] = typer.Option(None, "--profile", help="AWS profile override"),
+    region: str | None = typer.Option(None, "--region", help="AWS region override"),
+    profile: str | None = typer.Option(None, "--profile", help="AWS profile override"),
+    log: bool = typer.Option(False, "--log", help="Save this execution to the local SQLite history"),
     json_output: bool = typer.Option(False, "--json", help="Output as JSON"),
 ) -> None:
     """Execute a module."""
@@ -155,6 +155,7 @@ def run(
         dry_run=dry_run,
         region=region,
         profile=profile,
+        log=log,
         **params,
     )
 
@@ -216,8 +217,8 @@ def _format_result(data: dict, indent: int = 0) -> str:
 @app.callback()
 def main(
     ctx: typer.Context,
-    region: Optional[str] = typer.Option(None, "--region", help="Default AWS region"),
-    profile: Optional[str] = typer.Option(None, "--profile", help="Default AWS profile"),
+    region: str | None = typer.Option(None, "--region", help="Default AWS region"),
+    profile: str | None = typer.Option(None, "--profile", help="Default AWS profile"),
 ) -> None:
     """Gravel — AWS operations framework."""
     g = Gravel(region=region, profile=profile)

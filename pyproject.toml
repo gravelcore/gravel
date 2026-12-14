@@ -18,6 +18,20 @@ dependencies = [
 [project.scripts]
 gravel = "gravel.cli.app:app"
 
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff.lint.per-file-ignores]
+# Typer options are intentionally declared as function-call defaults.
+"src/gravel/cli/app.py" = ["B008"]
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/gravel"]
 
