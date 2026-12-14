@@ -7,12 +7,16 @@ import sqlite3
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from gravel.core.redact import sanitize_for_history, sanitize_text
+
 if TYPE_CHECKING:
     from gravel.core.engine import ExecutionResult
 
 
 logger = logging.getLogger("gravel.history")
 
+
+_SCHEMA_VERSION = 1
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS execution_history (
@@ -62,12 +66,18 @@ class ExecutionHistory:
     def record(self, result: ExecutionResult) -> None:
         """Write one execution result. Never raises into the caller."""
         try:
-            data_json = None if result.data is None else _json_dumps(result.data)
-            params_json = _json_dumps(result.params)
+            data_json = (
+                None
+                if result.data is None
+                else _json_dumps(sanitize_for_history(result.data))
+            )
+            params_json = _json_dumps(sanitize_for_history(result.params))
+            error = sanitize_text(result.error) if result.error is not None else None
 
             conn = self._connect()
             try:
                 self._ensure_schema(conn)
+                self._secure_files()
                 conn.execute(
                     """
                     INSERT OR IGNORE INTO execution_history (
@@ -86,13 +96,14 @@ class ExecutionHistory:
                         result.module_name,
                         result.status,
                         data_json,
-                        result.error,
+                        error,
                         result.duration_ms,
                         params_json,
                         int(result.dry_run),
                     ),
                 )
                 conn.commit()
+                self._secure_files()
             finally:
                 conn.close()
         except Exception as exc:  # noqa: BLE001 - history must never break execution
@@ -110,6 +121,7 @@ class ExecutionHistory:
         conn = self._connect()
         try:
             self._ensure_schema(conn)
+            self._secure_files()
             rows = conn.execute(
                 """
                 SELECT
@@ -136,10 +148,10 @@ class ExecutionHistory:
                 "execution_id": row["execution_id"],
                 "module_name": row["module_name"],
                 "status": row["status"],
-                "data": _json_loads(row["data_json"]),
-                "error": row["error"],
+                "data": sanitize_for_history(_json_loads(row["data_json"])),
+                "error": sanitize_text(row["error"]) if row["error"] is not None else None,
                 "duration_ms": row["duration_ms"],
-                "params": _json_loads(row["params_json"]),
+                "params": sanitize_for_history(_json_loads(row["params_json"])),
                 "dry_run": bool(row["dry_run"]),
                 "created_at": row["created_at"],
             }
@@ -147,16 +159,115 @@ class ExecutionHistory:
         ]
 
     def _connect(self) -> sqlite3.Connection:
-        self._db_path.parent.mkdir(parents=True, exist_ok=True)
+        if self._db_path.is_symlink():
+            raise OSError(
+                f"Refusing to use symlinked history database: {self._db_path}"
+            )
+        self._prepare_directory()
         conn = sqlite3.connect(self._db_path, timeout=5)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA journal_mode=WAL")
         conn.execute("PRAGMA busy_timeout=5000")
+        conn.execute("PRAGMA secure_delete=ON")
+        self._secure_files()
         return conn
+
+    def _prepare_directory(self) -> None:
+        parent = self._db_path.parent
+        missing: list[Path] = []
+        current = parent
+        while not current.exists() and current != current.parent:
+            missing.append(current)
+            current = current.parent
+
+        parent.mkdir(parents=True, exist_ok=True)
+
+        # Tighten an existing default directory too. Never chmod an arbitrary
+        # parent supplied through GRAVEL_LOG_DB: it may be a shared directory.
+        # Use lexical comparison and skip symlinks so chmod cannot affect a
+        # directory outside the Gravel state path.
+        if (
+            self._db_path.absolute() == default_history_path().absolute()
+            and parent not in missing
+            and not parent.is_symlink()
+        ):
+            missing.append(parent)
+
+        for directory in missing:
+            try:
+                directory.chmod(0o700)
+            except OSError as exc:
+                logger.warning(
+                    "Could not restrict permissions on '%s': %s", directory, exc
+                )
+
+    def _secure_files(self) -> None:
+        paths = [
+            self._db_path,
+            self._db_path.with_name(f"{self._db_path.name}-wal"),
+            self._db_path.with_name(f"{self._db_path.name}-shm"),
+        ]
+        for path in paths:
+            try:
+                if path.exists() and not path.is_symlink():
+                    path.chmod(0o600)
+            except OSError as exc:
+                logger.warning(
+                    "Could not restrict permissions on '%s': %s", path, exc
+                )
 
     @staticmethod
     def _ensure_schema(conn: sqlite3.Connection) -> None:
         conn.executescript(_SCHEMA)
+        version = conn.execute("PRAGMA user_version").fetchone()[0]
+        if version < _SCHEMA_VERSION:
+            _scrub_legacy_rows(conn)
+            conn.execute(f"PRAGMA user_version = {_SCHEMA_VERSION}")
+            conn.commit()
+            _compact_history(conn)
+
+
+def _compact_history(conn: sqlite3.Connection) -> None:
+    """Rebuild the database and truncate the WAL after scrubbing old rows."""
+    try:
+        conn.execute("VACUUM")
+        conn.commit()
+    except sqlite3.Error as exc:
+        logger.warning("Could not compact history database: %s", exc)
+
+    try:
+        conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+    except sqlite3.Error as exc:
+        logger.warning("Could not truncate history WAL: %s", exc)
+
+
+def _scrub_legacy_rows(conn: sqlite3.Connection) -> None:
+    """Remove sensitive fields from records written by older Gravel versions."""
+    rows = conn.execute(
+        """
+        SELECT execution_id, data_json, params_json, error
+        FROM execution_history
+        """
+    ).fetchall()
+
+    for row in rows:
+        data = _json_loads(row["data_json"])
+        params = _json_loads(row["params_json"]) or {}
+        error = row["error"]
+
+        conn.execute(
+            """
+            UPDATE execution_history
+            SET data_json = ?, params_json = ?, error = ?
+            WHERE execution_id = ?
+            """,
+            (
+                None if data is None else _json_dumps(sanitize_for_history(data)),
+                _json_dumps(sanitize_for_history(params)),
+                sanitize_text(error) if error is not None else None,
+                row["execution_id"],
+            ),
+        )
 
 
 def _json_dumps(value: Any) -> str:
