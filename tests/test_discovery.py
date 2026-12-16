@@ -203,6 +203,152 @@ def test_entry_point_discovery_logs_clear_errors(
     assert "must reference a package or module" in caplog.text
 
 
+def test_local_gravel_modules_directory_is_auto_discovered(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    module_name = f"local.{_unique('op')}"
+    _write_package(
+        tmp_path,
+        "gravel_modules",
+        {"billing/tag.py": _module_source(module_name, "LocalOperation")},
+    )
+    monkeypatch.chdir(tmp_path)
+
+    g = Gravel(auto_discover=True)
+
+    assert module_name in g.list_modules()
+    result = g.execute(module_name)
+    assert result.status == "success"
+    assert result.data == {"ok": True}
+
+
+def test_local_modules_support_relative_imports(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    module_name = f"local.rel.{_unique('op')}"
+    helpers = "VALUE = 42\n"
+    operation = f'''\
+from gravel.core.base import Module
+from gravel.core.decorator import module
+
+from .helpers import VALUE
+
+
+@module(name="{module_name}", description="Local relative import test")
+class RelativeOperation(Module):
+    def execute(self, ctx) -> dict:
+        return {{"value": VALUE}}
+'''
+    _write_package(
+        tmp_path,
+        "gravel_modules",
+        {
+            "billing/__init__.py": "",
+            "billing/helpers.py": helpers,
+            "billing/operation.py": operation,
+        },
+    )
+    monkeypatch.chdir(tmp_path)
+
+    g = Gravel(auto_discover=True)
+    result = g.execute(module_name)
+
+    assert result.status == "success"
+    assert result.data == {"value": 42}
+
+
+def test_local_modules_do_not_require_init_files(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    module_name = f"local.noinit.{_unique('op')}"
+    modules_dir = tmp_path / "gravel_modules" / "nested"
+    modules_dir.mkdir(parents=True)
+    (modules_dir / "operation.py").write_text(
+        _module_source(module_name, "NoInitOperation")
+    )
+    monkeypatch.chdir(tmp_path)
+
+    g = Gravel(auto_discover=True)
+
+    assert module_name in g.list_modules()
+
+
+def test_gravel_modules_path_env_var_is_discovered(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    module_name = f"local.env.{_unique('op')}"
+    custom_dir = tmp_path / "my_modules"
+    custom_dir.mkdir()
+    (custom_dir / "operation.py").write_text(
+        _module_source(module_name, "EnvOperation")
+    )
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("GRAVEL_MODULES_PATH", "my_modules")
+
+    g = Gravel(auto_discover=True)
+
+    assert module_name in g.list_modules()
+
+
+def test_missing_env_modules_path_warns(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("GRAVEL_MODULES_PATH", "does_not_exist")
+
+    with caplog.at_level(logging.WARNING):
+        Gravel(auto_discover=True)
+
+    assert "does not exist or is not a directory" in caplog.text
+
+
+def test_broken_local_module_warns_and_valid_module_is_discovered(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    module_name = f"local.mixed.{_unique('op')}"
+    modules_dir = tmp_path / "gravel_modules"
+    modules_dir.mkdir()
+    (modules_dir / "good.py").write_text(_module_source(module_name, "GoodLocal"))
+    (modules_dir / "broken.py").write_text(
+        'raise ImportError("local missing dependency")\n'
+    )
+    monkeypatch.chdir(tmp_path)
+
+    with caplog.at_level(logging.WARNING):
+        g = Gravel(auto_discover=True)
+
+    assert module_name in g.list_modules()
+    assert "local missing dependency" in caplog.text
+
+
+def test_cli_discovers_local_gravel_modules(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    module_name = f"local.cli.{_unique('op')}"
+    _write_package(
+        tmp_path,
+        "gravel_modules",
+        {"billing/tag.py": _module_source(module_name, "CliLocalOperation")},
+    )
+    monkeypatch.chdir(tmp_path)
+
+    result = CliRunner().invoke(app, ["list", "--json"])
+
+    assert result.exit_code == 0
+    payload = json.loads(result.stdout)
+    names = {entry["name"] for entry in payload}
+    assert module_name in names
+
+
 def test_cli_discovers_installed_plugin_entry_point(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,

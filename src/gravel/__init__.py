@@ -5,7 +5,7 @@ from typing import Any
 
 from gravel.core.engine import ExecutionEngine, ExecutionResult
 from gravel.core.history import ExecutionHistory, resolve_history_path
-from gravel.core.registry import DuplicateModuleError, Registry
+from gravel.core.registry import DuplicateModuleError, Registry, local_module_paths
 
 __all__ = [
     "DuplicateModuleError",
@@ -40,6 +40,9 @@ class Gravel:
         self._engine = ExecutionEngine(registry=self._registry, history=self._history)
         if auto_discover:
             self._registry.discover("gravel.modules")
+            local_paths = local_module_paths()
+            if local_paths:
+                self._registry.discover_paths(*local_paths)
             self._registry.discover_entry_points()
 
     def discover(self, *packages: str) -> None:
@@ -50,8 +53,16 @@ class Gravel:
         """
         self._registry.discover(*packages)
 
+    def discover_paths(self, *paths: str | Path) -> None:
+        """Discover modules under local filesystem directories.
+
+        Args:
+            *paths: Directories containing ``@module``-decorated classes.
+        """
+        self._registry.discover_paths(*paths)
+
     def discover_entry_points(self) -> None:
-        """Discover module packages advertised via ``gravel.modules`` entry points."""
+        """Discover optional plugin packages advertised via ``gravel.modules`` entry points."""
         self._registry.discover_entry_points()
 
     def register(self, module_cls: type) -> None:

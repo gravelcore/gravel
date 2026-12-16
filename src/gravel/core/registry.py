@@ -1,9 +1,15 @@
 from __future__ import annotations
 
+import hashlib
 import importlib
 import logging
+import os
 import pkgutil
+import sys
+from importlib.machinery import ModuleSpec
 from importlib.metadata import entry_points
+from importlib.util import module_from_spec, spec_from_file_location
+from pathlib import Path
 from types import ModuleType
 
 from gravel.core.decorator import ModuleMeta
@@ -11,6 +17,38 @@ from gravel.core.decorator import ModuleMeta
 logger = logging.getLogger(__name__)
 
 ENTRY_POINT_GROUP = "gravel.modules"
+DEFAULT_MODULES_DIR = "gravel_modules"
+MODULES_PATH_ENV = "GRAVEL_MODULES_PATH"
+
+
+def local_module_paths() -> list[Path]:
+    """Return conventional local module directories for the current project.
+
+    Includes ``./gravel_modules`` when it exists, plus any directories listed
+    in the ``GRAVEL_MODULES_PATH`` environment variable (separated by
+    ``os.pathsep``). Missing environment paths are returned so discovery can
+    report a warning instead of silently ignoring them.
+    """
+    paths: list[Path] = []
+    cwd = Path.cwd()
+
+    default_dir = cwd / DEFAULT_MODULES_DIR
+    if default_dir.is_dir():
+        paths.append(default_dir.resolve())
+
+    env_value = os.environ.get(MODULES_PATH_ENV, "")
+    for entry in env_value.split(os.pathsep):
+        entry = entry.strip()
+        if not entry:
+            continue
+        candidate = Path(entry).expanduser()
+        if not candidate.is_absolute():
+            candidate = cwd / candidate
+        candidate = candidate.resolve()
+        if candidate not in paths:
+            paths.append(candidate)
+
+    return paths
 
 
 class DuplicateModuleError(ValueError):
@@ -132,11 +170,90 @@ class Registry:
                     continue
                 self._register_declared(module)
 
+    def discover_paths(self, *paths: str | Path) -> None:
+        """Discover all modules under one or more filesystem directories."""
+        for path in paths:
+            self.discover_path(path)
+
+    def discover_path(self, path: str | Path) -> None:
+        """Discover ``@module`` classes under a filesystem directory.
+
+        Every ``*.py`` file below *path* is loaded (including nested
+        directories, which do not require ``__init__.py`` files). Loaded files
+        get an internal package namespace unique to the resolved directory, so
+        relative imports between local module files work without putting the
+        directory on ``sys.path``.
+        """
+        root = Path(path).expanduser().resolve()
+        if not root.is_dir():
+            logger.warning(
+                "Gravel module path '%s' does not exist or is not a directory",
+                path,
+            )
+            return
+
+        digest = hashlib.sha1(str(root).encode()).hexdigest()[:12]
+        package_name = f"_gravel_local_{digest}"
+        self._load_directory(root, package_name)
+
+    def _load_directory(self, directory: Path, package_name: str) -> None:
+        init_file = directory / "__init__.py"
+        if init_file.is_file():
+            try:
+                package = _load_file(
+                    init_file,
+                    package_name,
+                    is_package=True,
+                )
+            except Exception as exc:  # noqa: BLE001 - report and continue
+                logger.warning(
+                    "Could not import Gravel package '%s': %s",
+                    init_file,
+                    exc,
+                )
+                package = _ensure_namespace_package(package_name, directory)
+        else:
+            package = _ensure_namespace_package(package_name, directory)
+
+        self._register_declared(package)
+
+        for entry in sorted(directory.iterdir(), key=lambda item: item.name):
+            if entry.is_dir():
+                if entry.name.startswith(".") or entry.name == "__pycache__":
+                    continue
+                if not entry.name.isidentifier():
+                    logger.warning(
+                        "Skipping Gravel module directory '%s': name is not a "
+                        "valid Python identifier",
+                        entry,
+                    )
+                    continue
+                self._load_directory(entry, f"{package_name}.{entry.name}")
+            elif entry.is_file() and entry.suffix == ".py" and entry.name != "__init__.py":
+                if not entry.stem.isidentifier():
+                    logger.warning(
+                        "Skipping Gravel module file '%s': name is not a valid "
+                        "Python identifier",
+                        entry,
+                    )
+                    continue
+                module_name = f"{package_name}.{entry.stem}"
+                try:
+                    module = _load_file(entry, module_name)
+                except Exception as exc:  # noqa: BLE001 - report and continue
+                    logger.warning(
+                        "Skipping Gravel module '%s' because it failed to import: %s",
+                        entry,
+                        exc,
+                    )
+                    continue
+                self._register_declared(module)
+
     def discover_entry_points(self) -> None:
         """Discover module packages advertised via ``gravel.modules`` entry points.
 
-        Third-party packages (or your own application package) can advertise a
-        module package in ``pyproject.toml``::
+        This is optional packaging metadata for distributing modules as a
+        standalone plugin package::
 
             [project.entry-points."gravel.modules"]
             my_app = "my_app.gravel_modules"
@@ -169,3 +286,59 @@ class Registry:
                 continue
 
             self.discover(module_name)
+
+
+def _link_to_parent(module: ModuleType, module_name: str) -> None:
+    parent_name, _, child_name = module_name.rpartition(".")
+    parent = sys.modules.get(parent_name)
+    if parent is not None:
+        setattr(parent, child_name, module)
+
+
+def _ensure_namespace_package(module_name: str, directory: Path) -> ModuleType:
+    existing = sys.modules.get(module_name)
+    if existing is not None:
+        return existing
+
+    module = ModuleType(module_name)
+    module.__package__ = module_name
+    module.__path__ = [str(directory)]  # type: ignore[attr-defined]
+    spec = ModuleSpec(module_name, None, is_package=True)
+    spec.submodule_search_locations = [str(directory)]
+    module.__spec__ = spec
+    sys.modules[module_name] = module
+    _link_to_parent(module, module_name)
+    return module
+
+
+def _load_file(
+    path: Path,
+    module_name: str,
+    *,
+    is_package: bool = False,
+) -> ModuleType:
+    existing = sys.modules.get(module_name)
+    if existing is not None and getattr(existing, "__file__", None) == str(path):
+        return existing
+
+    if is_package:
+        spec = spec_from_file_location(
+            module_name,
+            path,
+            submodule_search_locations=[str(path.parent)],
+        )
+    else:
+        spec = spec_from_file_location(module_name, path)
+
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Cannot load module from {path}")
+
+    module = module_from_spec(spec)
+    sys.modules[module_name] = module
+    try:
+        spec.loader.exec_module(module)
+    except Exception:
+        sys.modules.pop(module_name, None)
+        raise
+    _link_to_parent(module, module_name)
+    return module
