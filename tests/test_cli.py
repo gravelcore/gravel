@@ -3,12 +3,14 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
 from typer.testing import CliRunner
 
 from gravel.cli.app import app
 from gravel.core.base import Module
 from gravel.core.decorator import module
 from gravel.core.history import ExecutionHistory
+from gravel.core.registry import Registry
 
 
 @module(
@@ -27,6 +29,17 @@ class CliEcho(Module):
 
 
 runner = CliRunner()
+
+
+@pytest.fixture(autouse=True)
+def _register_cli_echo(monkeypatch: pytest.MonkeyPatch) -> None:
+    original_discover = Registry.discover
+
+    def discover_with_cli_echo(self: Registry, *packages: str) -> None:
+        original_discover(self, *packages)
+        self.register(CliEcho)
+
+    monkeypatch.setattr(Registry, "discover", discover_with_cli_echo)
 
 
 def test_list_text_output() -> None:
