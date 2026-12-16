@@ -69,16 +69,23 @@ While you can wrap boto3 calls in reusable functions, each one tends to have its
 
 ### Installation
 
-Gravel is still under development, it's not published in the Python's PyPI Index. To use gravel:
+Gravel is available on [PyPI](https://pypi.org/project/gravel-aws/). Install it with:
+
 ```bash
-#clone the repo
+$ pip install gravel-aws
+```
+
+Or install from source for development:
+
+```bash
+# Clone the repo
 $ git clone https://github.com/gravelcore/gravel.git
 $ cd gravel/
 
-#Initiate a virtual env
-$ python3 -m venv .venv && source .venv/bin/activate 
+# Create a virtual env
+$ python3 -m venv .venv && source .venv/bin/activate
 
-#Install in development mode
+# Install in development mode
 $ pip install -e .
 ```
 
