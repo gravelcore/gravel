@@ -265,11 +265,27 @@ g = Gravel()                      # discovers built-ins + ./gravel_modules
 result = g.execute("billing.tag_cost_center", resource_arn="...", cost_center="eng")
 ```
 
-For modules stored elsewhere, point Gravel at the directory with `GRAVEL_MODULES_PATH` (one or more directories separated by `os.pathsep`; relative paths resolve from the current directory), or scan explicitly from Python:
+For modules stored elsewhere, pass `modules_path` when creating `Gravel` (a single directory or a sequence of directories; relative paths resolve from the current directory). Providing `modules_path` replaces the default `./gravel_modules` and `GRAVEL_MODULES_PATH` lookup for that instance:
+
+```python
+g = Gravel(modules_path="./my_modules")
+g = Gravel(modules_path=["./my_modules", "/srv/shared/gravel_modules"])
+```
+
+You can also use the `GRAVEL_MODULES_PATH` environment variable for the CLI or Python API (one or more directories separated by `os.pathsep`):
 
 ```bash
 export GRAVEL_MODULES_PATH=/srv/shared/gravel_modules
 ```
+
+The CLI accepts repeatable `--modules-path` options:
+
+```bash
+gravel --modules-path ./my_modules list
+gravel --modules-path ./mods-one --modules-path ./mods-two list
+```
+
+Or scan explicitly from Python:
 
 ```python
 g = Gravel(auto_discover=False)
@@ -313,8 +329,9 @@ Discovery behavior:
 gravel [OPTIONS] COMMAND [ARGS]...
 
 Global options:
-  --region TEXT     Default AWS region
-  --profile TEXT    Default AWS profile
+  --region TEXT        Default AWS region
+  --profile TEXT       Default AWS profile
+  --modules-path PATH  Directory containing custom modules (repeatable)
 
 Commands:
   list              List all registered modules

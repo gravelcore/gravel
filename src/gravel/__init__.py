@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -31,7 +32,22 @@ class Gravel:
         auto_discover: bool = True,
         log: bool = False,
         log_db: str | Path | None = None,
+        modules_path: str | Path | Sequence[str | Path] | None = None,
     ) -> None:
+        """Create a Gravel instance.
+
+        Args:
+            region: Default AWS region.
+            profile: Default AWS profile.
+            auto_discover: If True, discover built-in modules, local module
+                directories, and optional entry-point plugins.
+            log: Default execution-history logging flag.
+            log_db: Path to the SQLite execution-history database.
+            modules_path: Optional directory or sequence of directories to
+                scan for custom modules instead of the default
+                ``./gravel_modules`` and ``GRAVEL_MODULES_PATH`` lookup.
+                Relative paths resolve from the current working directory.
+        """
         self._region = region
         self._profile = profile
         self._log = log
@@ -40,7 +56,7 @@ class Gravel:
         self._engine = ExecutionEngine(registry=self._registry, history=self._history)
         if auto_discover:
             self._registry.discover("gravel.modules")
-            local_paths = local_module_paths()
+            local_paths = local_module_paths(modules_path)
             if local_paths:
                 self._registry.discover_paths(*local_paths)
             self._registry.discover_entry_points()

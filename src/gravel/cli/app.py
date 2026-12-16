@@ -219,7 +219,12 @@ def main(
     ctx: typer.Context,
     region: str | None = typer.Option(None, "--region", help="Default AWS region"),
     profile: str | None = typer.Option(None, "--profile", help="Default AWS profile"),
+    modules_path: list[str] | None = typer.Option(
+        None,
+        "--modules-path",
+        help="Directory containing custom Gravel modules (repeatable)",
+    ),
 ) -> None:
     """Gravel — AWS operations framework."""
-    g = Gravel(region=region, profile=profile)
+    g = Gravel(region=region, profile=profile, modules_path=modules_path)
     ctx.obj = g
