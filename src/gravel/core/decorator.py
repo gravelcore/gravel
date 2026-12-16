@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import dataclasses
+import sys
 from typing import Any
 
 from gravel.core.base import _get_module_params
@@ -19,8 +20,17 @@ class ModuleMeta:
         return [p["name"] for p in self.params]
 
 
-# Global registry: module_name -> (class, metadata)
-_registry: dict[str, tuple[type, ModuleMeta]] = {}
+def _record_declaration(cls: type) -> None:
+    """Track a decorated class on its defining module for discovery."""
+    module = sys.modules.get(getattr(cls, "__module__", ""))
+    if module is None:
+        return
+    declared = getattr(module, "__gravel_modules__", None)
+    if declared is None:
+        declared = []
+        module.__gravel_modules__ = declared  # type: ignore[attr-defined]
+    if cls not in declared:
+        declared.append(cls)
 
 
 def module(
@@ -28,7 +38,12 @@ def module(
     description: str = "",
     tags: list[str] | None = None,
 ) -> Any:
-    """Decorator that registers a module class with Gravel.
+    """Decorator that marks a module class for Gravel discovery.
+
+    The decorator attaches metadata to the class and records it on the
+    defining module. A :class:`~gravel.core.registry.Registry` collects the
+    decorated classes when the module's package is discovered (or when the
+    class is registered explicitly).
 
     Usage::
 
@@ -50,7 +65,7 @@ def module(
             params=params,
         )
         cls.__gravel_meta__ = meta
-        _registry[name] = (cls, meta)
+        _record_declaration(cls)
         return cls
 
     return decorator

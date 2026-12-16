@@ -5,9 +5,10 @@ from typing import Any
 
 from gravel.core.engine import ExecutionEngine, ExecutionResult
 from gravel.core.history import ExecutionHistory, resolve_history_path
-from gravel.core.registry import Registry
+from gravel.core.registry import DuplicateModuleError, Registry
 
 __all__ = [
+    "DuplicateModuleError",
     "ExecutionResult",
     "Gravel",
 ]
@@ -39,6 +40,7 @@ class Gravel:
         self._engine = ExecutionEngine(registry=self._registry, history=self._history)
         if auto_discover:
             self._registry.discover("gravel.modules")
+            self._registry.discover_entry_points()
 
     def discover(self, *packages: str) -> None:
         """Import all modules in *packages* so their ``@module`` decorators register them.
@@ -47,6 +49,18 @@ class Gravel:
             *packages: One or more package names to scan, e.g. ``"gravel.modules.ec2"``.
         """
         self._registry.discover(*packages)
+
+    def discover_entry_points(self) -> None:
+        """Discover module packages advertised via ``gravel.modules`` entry points."""
+        self._registry.discover_entry_points()
+
+    def register(self, module_cls: type) -> None:
+        """Register a single ``@module``-decorated class on this instance.
+
+        Args:
+            module_cls: The decorated module class to register.
+        """
+        self._registry.register(module_cls)
 
     def execute(
         self,

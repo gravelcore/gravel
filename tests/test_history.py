@@ -16,6 +16,7 @@ from gravel.core.decorator import module
 from gravel.core.engine import ExecutionEngine, ExecutionResult
 from gravel.core.history import ExecutionHistory, resolve_history_path
 from gravel.core.redact import REDACTED
+from gravel.core.registry import Registry
 
 
 def _result(
@@ -39,7 +40,7 @@ def _result(
     )
 
 
-def _register_module(name: str, *, fail: bool = False) -> None:
+def _register_module(name: str, *, fail: bool = False) -> type:
     @module(name=name, description="Test module")
     class TestModule(Module):
         value: str = "default"
@@ -50,6 +51,13 @@ def _register_module(name: str, *, fail: bool = False) -> None:
             return {"value": self.value}
 
     TestModule.__name__ = f"TestModule_{name.replace('.', '_')}"
+    return TestModule
+
+
+def _engine_with(module_cls: type, history: ExecutionHistory | None = None) -> ExecutionEngine:
+    registry = Registry()
+    registry.register(module_cls)
+    return ExecutionEngine(registry=registry, history=history)
 
 
 def test_record_success(tmp_path: Path) -> None:
@@ -84,9 +92,9 @@ def test_no_database_until_recorded(tmp_path: Path) -> None:
 
 def test_engine_does_not_log_by_default(tmp_path: Path) -> None:
     name = "test.no_log"
-    _register_module(name)
+    module_cls = _register_module(name)
     db_path = tmp_path / "history.db"
-    engine = ExecutionEngine(history=ExecutionHistory(db_path))
+    engine = _engine_with(module_cls, ExecutionHistory(db_path))
 
     result = engine.execute(name, {"value": "x"})
 
@@ -96,10 +104,10 @@ def test_engine_does_not_log_by_default(tmp_path: Path) -> None:
 
 def test_engine_records_when_log_is_true(tmp_path: Path) -> None:
     name = "test.with_log"
-    _register_module(name)
+    module_cls = _register_module(name)
     db_path = tmp_path / "history.db"
     history = ExecutionHistory(db_path)
-    engine = ExecutionEngine(history=history)
+    engine = _engine_with(module_cls, history)
 
     result = engine.execute(name, {"value": "x"}, log=True)
 
@@ -113,10 +121,10 @@ def test_engine_records_when_log_is_true(tmp_path: Path) -> None:
 
 def test_engine_records_errors(tmp_path: Path) -> None:
     name = "test.error"
-    _register_module(name, fail=True)
+    module_cls = _register_module(name, fail=True)
     db_path = tmp_path / "history.db"
     history = ExecutionHistory(db_path)
-    engine = ExecutionEngine(history=history)
+    engine = _engine_with(module_cls, history)
 
     result = engine.execute(name, log=True)
 
@@ -130,10 +138,10 @@ def test_engine_records_errors(tmp_path: Path) -> None:
 
 def test_engine_records_dry_run(tmp_path: Path) -> None:
     name = "test.dry_run"
-    _register_module(name)
+    module_cls = _register_module(name)
     db_path = tmp_path / "history.db"
     history = ExecutionHistory(db_path)
-    engine = ExecutionEngine(history=history)
+    engine = _engine_with(module_cls, history)
 
     engine.execute(name, dry_run=True, log=True)
 
@@ -144,9 +152,10 @@ def test_engine_records_dry_run(tmp_path: Path) -> None:
 
 def test_instance_log_default_and_per_call_override(tmp_path: Path) -> None:
     name = "test.override"
-    _register_module(name)
+    module_cls = _register_module(name)
     db_path = tmp_path / "history.db"
     g = Gravel(auto_discover=False, log=True, log_db=db_path)
+    g.register(module_cls)
 
     g.execute(name, log=False)
     assert not db_path.exists()
@@ -158,9 +167,10 @@ def test_instance_log_default_and_per_call_override(tmp_path: Path) -> None:
 
 def test_instance_log_false_and_per_call_true(tmp_path: Path) -> None:
     name = "test.per_call"
-    _register_module(name)
+    module_cls = _register_module(name)
     db_path = tmp_path / "history.db"
     g = Gravel(auto_discover=False, log_db=db_path)
+    g.register(module_cls)
 
     g.execute(name)
     assert not db_path.exists()

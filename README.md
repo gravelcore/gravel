@@ -238,6 +238,47 @@ result = g.execute("ec2.has_tag",
 print(result.data["has_match"])  # True or False
 ```
 
+### Using custom modules from your own package
+
+You can ship Gravel modules in your own Python package instead of adding them to Gravel's built-in `gravel/modules/` tree. Place modules in a normal package, for example:
+
+```text
+my_app/
+└── gravel_modules/
+    ├── __init__.py
+    └── billing/
+        ├── __init__.py
+        └── tag_cost_center.py
+```
+
+Then advertise the package in your project's `pyproject.toml`:
+
+```toml
+[project.entry-points."gravel.modules"]
+my_app = "my_app.gravel_modules"
+```
+
+Install your project (`pip install -e .`). The CLI and `Gravel()` automatically discover all installed `gravel.modules` entry points, so `gravel list` and `gravel run` include your modules:
+
+```bash
+gravel list                       # → billing.tag_cost_center appears
+gravel run billing.tag_cost_center --param resource_arn=... --param cost_center=eng
+```
+
+From Python, you can also scan a package manually or register a single class:
+
+```python
+g = Gravel(auto_discover=False)
+g.discover("my_app.gravel_modules")   # scan a package on sys.path
+g.register(MyModuleClass)             # or register one @module class directly
+```
+
+Discovery behavior:
+
+- Each `Gravel` instance has its own isolated registry; modules discovered by one instance are not leaked into another.
+- Duplicate module names raise `DuplicateModuleError` when registered explicitly; during discovery the first registration wins and a warning is logged.
+- Broken imports and invalid plugin entry points are logged as warnings instead of being silently skipped.
+
 ### Features
 
 - **Auto-discovery** — `gravel list` finds it immediately

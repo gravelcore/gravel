@@ -6,10 +6,17 @@ import gravel.core.engine as engine_module
 from gravel.core.base import Module
 from gravel.core.decorator import module
 from gravel.core.engine import ExecutionEngine, ExecutionResult
+from gravel.core.registry import Registry
 
 
 def _name(prefix: str) -> str:
     return f"test.{prefix}.{uuid4().hex}"
+
+
+def _engine_with(module_cls: type, **kwargs) -> ExecutionEngine:
+    registry = Registry()
+    registry.register(module_cls)
+    return ExecutionEngine(registry=registry, **kwargs)
 
 
 class RecordingHistory:
@@ -43,7 +50,7 @@ def test_engine_executes_module_successfully() -> None:
         def execute(self, ctx) -> dict:
             return {"value": self.value, "dry_run": ctx.dry_run}
 
-    result = ExecutionEngine().execute(name, {"value": "hello"}, dry_run=True)
+    result = _engine_with(Example).execute(name, {"value": "hello"}, dry_run=True)
 
     assert result.status == "success"
     assert result.module_name == name
@@ -64,7 +71,7 @@ def test_engine_returns_invalid_parameter_error() -> None:
         def execute(self, ctx) -> dict:
             return {"value": self.value}
 
-    result = ExecutionEngine().execute(name, {"value": 123})
+    result = _engine_with(Example).execute(name, {"value": 123})
 
     assert result.status == "error"
     assert result.data is None
@@ -80,7 +87,7 @@ def test_engine_returns_runtime_error() -> None:
         def execute(self, ctx) -> dict:
             raise RuntimeError("boom")
 
-    result = ExecutionEngine().execute(name)
+    result = _engine_with(Example).execute(name)
 
     assert result.status == "error"
     assert result.data is None
@@ -97,7 +104,7 @@ def test_engine_records_only_when_logged() -> None:
             return {"ok": True}
 
     history = RecordingHistory()
-    engine = ExecutionEngine(history=history)
+    engine = _engine_with(Example, history=history)
 
     first = engine.execute(name)
     assert history.records == []
@@ -143,7 +150,7 @@ def test_engine_passes_region_profile_and_dry_run_to_context(monkeypatch) -> Non
 
     monkeypatch.setattr(engine_module, "ExecutionContext", FakeContext)
 
-    result = ExecutionEngine().execute(
+    result = _engine_with(Example).execute(
         name,
         region="eu-west-1",
         profile="production",

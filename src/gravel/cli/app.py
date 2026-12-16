@@ -11,8 +11,8 @@ from rich.table import Table
 
 from gravel import ExecutionResult, Gravel
 
-# Silence noisy loggers that bleeds tracebacks to CLI users
-logging.getLogger("gravel").setLevel(logging.ERROR)
+# Keep noisy info/debug logs quiet while letting discovery warnings surface
+logging.getLogger("gravel").setLevel(logging.WARNING)
 
 app = typer.Typer(
     name="gravel",
@@ -222,5 +222,4 @@ def main(
 ) -> None:
     """Gravel — AWS operations framework."""
     g = Gravel(region=region, profile=profile)
-    g.discover("gravel.modules")
     ctx.obj = g
