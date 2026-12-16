@@ -6,6 +6,7 @@ import logging
 import os
 import pkgutil
 import sys
+from collections.abc import Sequence
 from importlib.machinery import ModuleSpec
 from importlib.metadata import entry_points
 from importlib.util import module_from_spec, spec_from_file_location
@@ -21,16 +22,41 @@ DEFAULT_MODULES_DIR = "gravel_modules"
 MODULES_PATH_ENV = "GRAVEL_MODULES_PATH"
 
 
-def local_module_paths() -> list[Path]:
-    """Return conventional local module directories for the current project.
+def _resolve_local_path(raw_path: str | Path, cwd: Path) -> Path:
+    candidate = Path(raw_path).expanduser()
+    if not candidate.is_absolute():
+        candidate = cwd / candidate
+    return candidate.resolve()
 
-    Includes ``./gravel_modules`` when it exists, plus any directories listed
-    in the ``GRAVEL_MODULES_PATH`` environment variable (separated by
-    ``os.pathsep``). Missing environment paths are returned so discovery can
-    report a warning instead of silently ignoring them.
+
+def local_module_paths(
+    modules_path: str | Path | Sequence[str | Path] | None = None,
+) -> list[Path]:
+    """Return local module directories to scan.
+
+    When *modules_path* is provided, it replaces the conventional
+    ``./gravel_modules`` and ``GRAVEL_MODULES_PATH`` lookup. It may be a single
+    path or a sequence of paths; relative paths resolve from the current
+    working directory. Nonexistent explicit paths are returned so discovery
+    can report a warning instead of silently ignoring them.
+
+    When *modules_path* is ``None``, includes ``./gravel_modules`` when it
+    exists, plus any directories listed in the ``GRAVEL_MODULES_PATH``
+    environment variable (separated by ``os.pathsep``).
     """
-    paths: list[Path] = []
     cwd = Path.cwd()
+    paths: list[Path] = []
+
+    if modules_path is not None:
+        if isinstance(modules_path, (str, os.PathLike)):
+            raw_paths: list[str | Path] = [modules_path]
+        else:
+            raw_paths = list(modules_path)
+        for raw_path in raw_paths:
+            candidate = _resolve_local_path(raw_path, cwd)
+            if candidate not in paths:
+                paths.append(candidate)
+        return paths
 
     default_dir = cwd / DEFAULT_MODULES_DIR
     if default_dir.is_dir():
@@ -41,10 +67,7 @@ def local_module_paths() -> list[Path]:
         entry = entry.strip()
         if not entry:
             continue
-        candidate = Path(entry).expanduser()
-        if not candidate.is_absolute():
-            candidate = cwd / candidate
-        candidate = candidate.resolve()
+        candidate = _resolve_local_path(entry, cwd)
         if candidate not in paths:
             paths.append(candidate)
 

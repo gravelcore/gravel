@@ -30,6 +30,33 @@ gravel list
   - Environment variables: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`
   - IAM role (if running on EC2/ECS/Lambda)
 
+## Custom Modules
+
+Put your own `@module`-decorated classes in a `gravel_modules/` directory at your project root. Both the CLI and Python API discover them automatically when run from the project root — no packaging or `pyproject.toml` changes are needed:
+
+```text
+my_project/
+└── gravel_modules/
+    └── billing/
+        └── tag_cost_center.py
+```
+
+For a different directory, pass `modules_path` to `Gravel` or use the `GRAVEL_MODULES_PATH` environment variable / CLI `--modules-path` option:
+
+```python
+from gravel import Gravel
+
+g = Gravel(modules_path="./my_modules")
+g = Gravel(modules_path=["./my_modules", "/srv/shared/gravel_modules"])
+```
+
+```bash
+GRAVEL_MODULES_PATH=/srv/shared/gravel_modules gravel list
+gravel --modules-path ./my_modules list
+```
+
+See [Writing Custom Modules](index.md#writing-custom-modules) in the overview for details, including optional entry-point plugin packaging.
+
 ## Quick Start
 
 ### 1. List available modules
@@ -107,8 +134,9 @@ URLs are removed before being stored.
 gravel [OPTIONS] COMMAND [ARGS]...
 
 Global options:
-  --region TEXT     Default AWS region
-  --profile TEXT    Default AWS profile
+  --region TEXT        Default AWS region
+  --profile TEXT       Default AWS profile
+  --modules-path PATH  Directory containing custom modules (repeatable)
 
 Commands:
   list              List all registered modules

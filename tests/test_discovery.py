@@ -276,6 +276,135 @@ def test_local_modules_do_not_require_init_files(
     assert module_name in g.list_modules()
 
 
+def test_gravel_modules_path_option_is_discovered(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    module_name = f"local.option.{_unique('op')}"
+    custom_dir = tmp_path / "custom_modules"
+    custom_dir.mkdir()
+    (custom_dir / "operation.py").write_text(
+        _module_source(module_name, "OptionOperation")
+    )
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("GRAVEL_MODULES_PATH", raising=False)
+
+    g = Gravel(auto_discover=True, modules_path="custom_modules")
+
+    assert module_name in g.list_modules()
+
+
+def test_gravel_modules_path_option_replaces_default_and_env(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    default_name = f"local.default.{_unique('op')}"
+    option_name = f"local.option_only.{_unique('op')}"
+    env_name = f"local.env_only.{_unique('op')}"
+
+    _write_package(
+        tmp_path,
+        "gravel_modules",
+        {"default_op.py": _module_source(default_name, "DefaultOp")},
+    )
+    custom_dir = tmp_path / "custom_modules"
+    custom_dir.mkdir()
+    (custom_dir / "operation.py").write_text(
+        _module_source(option_name, "OptionOnlyOp")
+    )
+    env_dir = tmp_path / "env_modules"
+    env_dir.mkdir()
+    (env_dir / "operation.py").write_text(
+        _module_source(env_name, "EnvOnlyOp")
+    )
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("GRAVEL_MODULES_PATH", str(env_dir))
+
+    g = Gravel(auto_discover=True, modules_path=[custom_dir])
+
+    modules = g.list_modules()
+    assert option_name in modules
+    assert default_name not in modules
+    assert env_name not in modules
+
+
+def test_gravel_modules_path_option_accepts_multiple_paths(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    first_name = f"local.first.{_unique('op')}"
+    second_name = f"local.second.{_unique('op')}"
+    first_dir = tmp_path / "mods_one"
+    second_dir = tmp_path / "mods_two"
+    first_dir.mkdir()
+    second_dir.mkdir()
+    (first_dir / "one.py").write_text(_module_source(first_name, "FirstOp"))
+    (second_dir / "two.py").write_text(_module_source(second_name, "SecondOp"))
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("GRAVEL_MODULES_PATH", raising=False)
+
+    g = Gravel(auto_discover=True, modules_path=[first_dir, second_dir])
+
+    modules = g.list_modules()
+    assert first_name in modules
+    assert second_name in modules
+
+
+def test_gravel_modules_path_option_is_ignored_when_auto_discover_false(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    module_name = f"local.noauto.{_unique('op')}"
+    custom_dir = tmp_path / "custom_modules"
+    custom_dir.mkdir()
+    (custom_dir / "operation.py").write_text(
+        _module_source(module_name, "NoAutoOp")
+    )
+    monkeypatch.chdir(tmp_path)
+
+    g = Gravel(auto_discover=False, modules_path=custom_dir)
+
+    assert module_name not in g.list_modules()
+
+
+def test_gravel_modules_path_option_warns_for_missing_directory(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("GRAVEL_MODULES_PATH", raising=False)
+
+    with caplog.at_level(logging.WARNING):
+        Gravel(auto_discover=True, modules_path="missing_custom_dir")
+
+    assert "does not exist or is not a directory" in caplog.text
+
+
+def test_cli_modules_path_option_is_discovered(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    module_name = f"local.cliopt.{_unique('op')}"
+    custom_dir = tmp_path / "custom_modules"
+    custom_dir.mkdir()
+    (custom_dir / "operation.py").write_text(
+        _module_source(module_name, "CliOptionOperation")
+    )
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("GRAVEL_MODULES_PATH", raising=False)
+
+    result = CliRunner().invoke(
+        app,
+        ["--modules-path", str(custom_dir), "list", "--json"],
+    )
+
+    assert result.exit_code == 0
+    payload = json.loads(result.stdout)
+    names = {entry["name"] for entry in payload}
+    assert module_name in names
+
+
 def test_gravel_modules_path_env_var_is_discovered(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
