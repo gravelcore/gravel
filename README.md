@@ -15,16 +15,21 @@
 
 ##  Installation
 
-Gravel is not yet published in PyPI index. To use gravel:
+Install from PyPI:
 ```bash
-#clone the repo
+$ pip install gravel-aws
+```
+
+Or install from source for development:
+```bash
+# Clone the repo
 $ git clone https://github.com/gravelcore/gravel.git
 $ cd gravel/
 
-#Initiate a virtual env
-$ python3 -m venv .venv && source .venv/bin/activate 
+# Create a virtual env
+$ python3 -m venv .venv && source .venv/bin/activate
 
-#Install in development mode
+# Install in development mode
 $ pip install -e .
 ```
 

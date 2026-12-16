@@ -3,17 +3,42 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "gravel"
+name = "gravel-aws"
 version = "0.1.0"
 description = "A Python-native AWS operations framework"
-license = { text = "MIT" }
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
+authors = [
+    { name = "Gravel Contributors" },
+]
+keywords = ["aws", "boto3", "cli", "operations", "devops", "cloud"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: System :: Systems Administration",
+    "Typing :: Typed",
+]
 dependencies = [
     "boto3>=1.34",
     "typer>=0.12",
     "rich>=13.0",
     "pydantic>=2.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/gravelcore/gravel"
+Repository = "https://github.com/gravelcore/gravel"
+Documentation = "https://gravelcore.github.io/gravel/"
+Issues = "https://github.com/gravelcore/gravel/issues"
 
 [project.scripts]
 gravel = "gravel.cli.app:app"
@@ -36,4 +61,10 @@ pythonpath = ["src"]
 packages = ["src/gravel"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src/gravel/**/*.py"]
+include = [
+    "/src/gravel/**/*.py",
+    "/tests",
+    "/README.md",
+    "/LICENSE",
+    "/pyproject.toml",
+]
