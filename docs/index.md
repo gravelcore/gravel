@@ -394,40 +394,56 @@ result = g.execute("ec2.has_tag",
 print(result.data["has_match"])  # True or False
 ```
 
-### Using custom modules from your own package
+### Using custom modules in your project
 
-You can ship Gravel modules in your own Python package instead of adding them to Gravel's built-in `gravel/modules/` tree. Place modules in a normal package, for example:
+Put your custom modules in a `gravel_modules/` directory at the root of your project — no packaging or `pyproject.toml` changes needed:
 
 ```text
-my_app/
+my_webapp/
+├── app/
+│   └── main.py
 └── gravel_modules/
-    ├── __init__.py
     └── billing/
-        ├── __init__.py
         └── tag_cost_center.py
 ```
 
-Then advertise the package in your project's `pyproject.toml`:
-
-```toml
-[project.entry-points."gravel.modules"]
-my_app = "my_app.gravel_modules"
-```
-
-Install your project (`pip install -e .`). The CLI and `Gravel()` automatically discover all installed `gravel.modules` entry points, so `gravel list` and `gravel run` include your modules:
+Any `.py` file under `gravel_modules/` (including nested directories, with or without `__init__.py` files) is discovered automatically by both the Python API and the CLI when run from the project root:
 
 ```bash
 gravel list                       # → billing.tag_cost_center appears
 gravel run billing.tag_cost_center --param resource_arn=... --param cost_center=eng
 ```
 
-From Python, you can also scan a package manually or register a single class:
+```python
+from gravel import Gravel
+
+g = Gravel()                      # discovers built-ins + ./gravel_modules
+result = g.execute("billing.tag_cost_center", resource_arn="...", cost_center="eng")
+```
+
+For modules stored elsewhere, point Gravel at the directory with `GRAVEL_MODULES_PATH` (one or more directories separated by `os.pathsep`; relative paths resolve from the current directory), or scan explicitly from Python:
+
+```bash
+export GRAVEL_MODULES_PATH=/srv/shared/gravel_modules
+```
 
 ```python
 g = Gravel(auto_discover=False)
-g.discover("my_app.gravel_modules")   # scan a package on sys.path
-g.register(MyModuleClass)             # or register one @module class directly
+g.discover_paths("/srv/shared/gravel_modules")  # scan filesystem directories
+g.discover("my_app.gravel_modules")             # scan an importable package
+g.register(MyModuleClass)                       # register one @module class directly
 ```
+
+#### Distributing a module package (optional)
+
+If you want to publish reusable modules as a separately installed pip package (instead of keeping them in the project's `gravel_modules/`), you can advertise the package via a `gravel.modules` entry point in that package's `pyproject.toml`:
+
+```toml
+[project.entry-points."gravel.modules"]
+my_app = "my_app.gravel_modules"
+```
+
+Then `pip install -e .` (or install the published package) makes its modules available to the `gravel` CLI and `Gravel()` from any working directory. This is entirely optional.
 
 Discovery behavior:
 
