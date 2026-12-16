@@ -2,12 +2,23 @@
 
 ## Installation
 
+Install the latest release from [PyPI](https://pypi.org/project/gravel-aws/):
+
 ```bash
-# From source (current)
+pip install gravel-aws
+```
+
+Or install from source for development:
+
+```bash
+git clone https://github.com/gravelcore/gravel.git
 cd gravel
 pip install -e .
+```
 
-# Verify it works
+Verify the installation works:
+
+```bash
 gravel list
 ```
 
